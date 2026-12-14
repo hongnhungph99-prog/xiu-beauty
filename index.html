@@ -42,6 +42,9 @@ header{display:flex;align-items:center;gap:10px;padding:8px 16px;padding-top:max
 #empty p{margin:0 0 22px;color:var(--mute);line-height:1.6;font-size:14px}
 #empty .btn{padding:13px 28px;font-size:15.5px}
 #whoLayer{position:absolute;inset:0;pointer-events:none}
+#aiProg{position:absolute;left:12px;right:12px;top:10px;z-index:4;display:none;background:rgba(255,255,255,.95);border-radius:14px;padding:9px 14px;font-size:12.5px;font-weight:500;box-shadow:0 4px 18px rgba(0,0,0,.14)}
+#aiProg .bar{height:4px;border-radius:4px;background:#ececf1;margin-top:7px;overflow:hidden}
+#aiProg i{display:block;height:100%;width:0;background:var(--grad);transition:width .25s}
 .badge{position:absolute;transform:translate(-50%,0);width:30px;height:30px;border-radius:50%;border:2px solid var(--pink);background:#fff;color:var(--pink);font:700 14px var(--sans);pointer-events:auto;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);padding:0}
 .badge.sel{background:var(--pink);color:#fff;border-color:#fff}
 #msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(31,31,38,.9);color:#fff;padding:9px 16px;border-radius:14px;font-size:13.5px;max-width:90%;text-align:center;display:none;z-index:5;line-height:1.45}
@@ -129,6 +132,7 @@ nav button.on::before{content:"";position:absolute;top:0;left:50%;width:22px;hei
   </div>
   <canvas id="out"></canvas>
   <div id="whoLayer"></div>
+  <div id="aiProg"><span>Đang chuẩn bị bộ làm đẹp…</span><div class="bar"><i></i></div></div>
   <div id="msg" role="status"></div>
   <button id="cmp">Giữ để xem ảnh gốc</button>
 </div>
@@ -939,8 +943,27 @@ async function exportVideo(){
 document.querySelectorAll('input[data-k]').forEach(el=>{if(!el.nextElementSibling||!el.nextElementSibling.classList.contains('val')){const v=document.createElement('span');v.className='val';el.after(v)}});
 // nhãn "Độ đậm" thanh kéo của nền/bộ lọc cần có cột số
 initTools();showCat(CATS[0]);syncUI();
-// tải sẵn bộ nhận diện khuôn mặt ngay khi mở trang (lúc chị đang chọn ảnh), để lúc dùng không phải chờ
-setTimeout(()=>{getTask('face',true).catch(()=>{})},500);
+// tải sẵn bộ nhận diện khuôn mặt ngay khi mở trang (lúc chị đang chọn ảnh), có thanh phần trăm
+const AI_FILES=[['wasm/vision_wasm_internal.wasm',9423986],['wasm/vision_wasm_internal.js',209826],['vision_bundle.js',136870],['face_model.js',5011482]];
+async function warmAI(){
+  const b=await aiBase();if(!b)return;
+  const total=AI_FILES.reduce((s,f)=>s+f[1],0);let done=0;
+  const box=$('#aiProg'),bar=box.querySelector('i'),txt=box.querySelector('span');
+  box.style.display='block';
+  const upd=()=>{const p=Math.min(99,Math.round(done/total*100));bar.style.width=p+'%';txt.textContent='Đang chuẩn bị bộ làm đẹp… '+p+'%'};
+  upd();
+  try{
+    await Promise.all(AI_FILES.map(async([f])=>{
+      const r=await fetch(b+'/'+f);const rd=r.body&&r.body.getReader?r.body.getReader():null;
+      if(!rd){const buf=await r.arrayBuffer();done+=buf.byteLength;upd();return}
+      for(;;){const {done:d,value}=await rd.read();if(d)break;done+=value.length;upd()}
+    }));
+    txt.textContent='Đang khởi động…';bar.style.width='100%';
+    await getTask('face',true);
+  }catch(_){}
+  box.style.display='none';
+}
+setTimeout(()=>{warmAI()},300);
 window.__xiu={S,get det(){return det},updateWho,setTarget};
 </script>
 </body>
