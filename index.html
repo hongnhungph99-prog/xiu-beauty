@@ -549,7 +549,7 @@ addEventListener('resize',()=>drawBadges());
 let aiFailed=false;
 function needs(){
   if(aiFailed)return{face:false,pose:false,seg:false};
-  const f=S.flash>0||S.smooth>0||S.white>0||S.slimFace>0||S.eyes>0||S.chin>0||S.nose>0||S.lip.amt>0||S.blush.amt>0||S.shadow.amt>0||S.liner.amt>0;
+  const f=!isVideo||S.flash>0||S.smooth>0||S.white>0||S.slimFace>0||S.eyes>0||S.chin>0||S.nose>0||S.lip.amt>0||S.blush.amt>0||S.shadow.amt>0||S.liner.amt>0;
   const p=S.waist>0||S.slimBody>0||S.legs>0;
   const s=S.bg.mode!=='none';
   return{face:f||s,pose:p,seg:s};
@@ -565,8 +565,9 @@ async function ensureDetect(){
     det.done.face=true;det.maskBuilt=false;
     if(det.faces.length!==whoN){whoN=det.faces.length;if(S.target!=='all'&&S.target>=whoN)S.target='all';updateWho()}
     else if(!isVideo)drawBadges();
-    if(!det.faces.length&&!det.warned){det.warned=true;toast('Em chưa thấy khuôn mặt trong ảnh này 🥲')}
   }
+  if(det.done.face&&!det.faces.length&&!det.warned&&(S.flash>0||S.smooth>0||S.white>0||S.slimFace>0||S.eyes>0||S.chin>0||S.nose>0||S.lip.amt>0||S.blush.amt>0||S.shadow.amt>0||S.liner.amt>0)){
+    det.warned=true;toast('Em chưa thấy khuôn mặt trong ảnh này, chị thử ảnh chụp rõ mặt hơn nhé')}
   if(need.pose&&!det.done.pose){
     const t=await getTask('pose');
     const r=isVideo?t.detectForVideo(srcC,ts('pose')):t.detect(srcC);
