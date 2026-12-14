@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Xíu Beauty – Chỉnh ảnh &amp; video</title>
+<meta name="claude:search" content="Ứng dụng chỉnh ảnh và video trên điện thoại giống Meitu: làm mịn da, trang điểm, bóp dáng, đổi nền, bộ lọc màu phim và đèn flash. Chọn một ảnh hoặc video, kéo thanh chỉnh từng món rồi lưu lại. Giao diện sáng, màu hồng, có dải nút tròn để chọn công cụ.">
+<meta name="description" content="Chỉnh ảnh và video kiểu Meitu">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#ff4d88;--pink2:#ff7aa8;--pinkbg:#fff0f5;--ink:#1f1f26;--mute:#8b8b97;--line:#ececf1;--soft:#f5f5f8;--stage:#f2f2f6;
+  --grad:linear-gradient(135deg,#ff7aa8,#ff3d7f);
+  --sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:#fff}
+body{margin:0;height:100dvh;max-width:760px;margin-inline:auto;display:flex;flex-direction:column;background:#fff;color:var(--ink);
+  font-family:var(--sans);font-size:14px;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));background:#fff}
+.brand{flex:1;margin:0;display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;letter-spacing:-.2px}
+.brand i{width:26px;height:26px;border-radius:9px;background:var(--grad);display:grid;place-items:center;box-shadow:0 4px 12px -3px rgba(255,61,127,.55)}
+.brand i svg{width:15px;height:15px;fill:#fff}
+.brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:9px 17px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.96)}
+.btn.fill{background:var(--grad);color:#fff;box-shadow:0 6px 16px -6px rgba(255,61,127,.7)}
+.btn:disabled{opacity:.4;box-shadow:none}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+
+#stage{position:relative;flex:1;min-height:0;background:var(--stage);display:flex;align-items:center;justify-content:center;overflow:hidden}
+#out{max-width:100%;max-height:100%;display:none;touch-action:none;box-shadow:0 10px 40px -10px rgba(30,20,40,.35)}
+#empty{text-align:center;padding:24px;max-width:340px}
+.blob{width:120px;height:120px;margin:0 auto 22px;border-radius:38px;background:var(--grad);display:grid;place-items:center;transform:rotate(-8deg);box-shadow:0 22px 40px -16px rgba(255,61,127,.7)}
+.blob svg{width:54px;height:54px;transform:rotate(8deg);fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#empty h2{font-size:23px;font-weight:800;margin:0 0 8px;letter-spacing:-.3px}
+#empty p{margin:0 0 22px;color:var(--mute);line-height:1.6;font-size:14px}
+#empty .btn{padding:13px 28px;font-size:15.5px}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(31,31,38,.9);color:#fff;padding:9px 16px;border-radius:14px;font-size:13.5px;max-width:90%;text-align:center;display:none;z-index:5;line-height:1.45}
+#cmp{position:absolute;right:12px;bottom:12px;display:none;background:rgba(255,255,255,.92);color:var(--ink);border:0;border-radius:999px;padding:9px 15px;font-size:12.5px;font-weight:600;
+  box-shadow:0 4px 16px rgba(0,0,0,.15);user-select:none;-webkit-user-select:none;touch-action:none}
+#cmp:active{background:var(--pink);color:#fff}
+
+#sheet{background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px -12px rgba(30,20,40,.18);position:relative;z-index:2}
+#vbar{display:none;padding:10px 16px 0;font-size:12.5px;color:var(--mute)}
+#vbar .r{display:flex;align-items:center;gap:8px}
+#vbar input[type=range]{flex:1;min-width:0}
+#play{width:36px;height:36px;border-radius:50%;border:0;background:var(--grad);color:#fff;font-size:13px;flex:none}
+#tlab{color:var(--ink);font-variant-numeric:tabular-nums;min-width:74px;font-weight:600}
+
+#panel{padding:14px 0 2px;min-height:158px}
+.pn{display:none;flex-direction:column}.pn.on{display:flex}
+.row{display:none;grid-template-columns:78px 1fr 38px;align-items:center;gap:8px;padding:0 18px;margin-bottom:8px}
+.row.show{display:grid}
+.row>span{font-weight:600;font-size:13.5px}
+.val{text-align:right;color:var(--pink);font-weight:700;font-variant-numeric:tabular-nums;font-size:13.5px}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:30px;margin:0;width:100%;--l:0%;--r:0%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,#e4e4ea var(--l),var(--pink) var(--l),var(--pink) var(--r),#e4e4ea var(--r))}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(to right,#e4e4ea var(--l),var(--pink) var(--l),var(--pink) var(--r),#e4e4ea var(--r))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.28),0 0 0 1px rgba(0,0,0,.05)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(255,77,136,.35)}
+
+/* dải công cụ tròn kiểu Meitu */
+.tools{display:flex;gap:6px;overflow-x:auto;padding:4px 14px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tools::-webkit-scrollbar{display:none}
+.tool{flex:none;width:66px;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;position:relative}
+.tool .ic{width:50px;height:50px;border-radius:50%;background:var(--soft);display:grid;place-items:center;border:2px solid transparent;transition:background .2s,border-color .2s}
+.tool svg{width:24px;height:24px;fill:none;stroke:#3a3a44;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tool em{font-style:normal;font-size:11.5px;font-weight:500;color:#555561;white-space:nowrap}
+.tool.sel .ic{background:var(--pinkbg);border-color:var(--pink)}
+.tool.sel svg{stroke:var(--pink)}
+.tool.sel em{color:var(--pink);font-weight:700}
+.tool.used::after{content:"";position:absolute;top:1px;right:13px;width:9px;height:9px;border-radius:50%;background:var(--pink);border:2px solid #fff}
+.tool.hot .ic{background:var(--grad);box-shadow:0 6px 14px -5px rgba(255,61,127,.65)}
+.tool.hot svg{stroke:#fff;fill:#fff}
+.tool.hot em{color:var(--pink);font-weight:700}
+.tool.tile .ic{width:58px;height:58px;border-radius:16px;border:2px solid transparent}
+.tool.tile{width:70px}
+.tool.tile .ic{overflow:hidden;padding:0}
+.tool.tile canvas{width:100%;height:100%;display:block}
+#fcats{padding-bottom:6px}
+#fcats .chip{padding:6px 14px;font-size:13px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 18px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:500;cursor:pointer;background:var(--soft);color:var(--ink)}
+.chip.on{background:var(--pinkbg);color:var(--pink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--pink)}
+.sw{display:flex;gap:12px;overflow-x:auto;padding:6px 18px 10px;scrollbar-width:none}
+.sw::-webkit-scrollbar{display:none}
+.sw button{flex:none;width:32px;height:32px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 2px 3px rgba(255,255,255,.4),inset 0 -3px 5px rgba(0,0,0,.18);position:relative}
+.sw button.on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--pink)}
+.mk{display:none}.mk.show{display:block}.mk .row{display:grid}
+.note{font-size:12.5px;color:var(--mute);margin:0 18px 8px;line-height:1.55}
+
+nav{display:flex;overflow-x:auto;padding:2px 6px;padding-bottom:max(4px,env(safe-area-inset-bottom));border-top:1px solid var(--line);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 auto;min-width:70px;border:0;background:transparent;padding:9px 6px 8px;font-size:11.5px;font-weight:500;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;position:relative}
+nav button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--pink);font-weight:700}
+nav button.on::before{content:"";position:absolute;top:0;left:50%;width:22px;height:3px;margin-left:-11px;border-radius:3px;background:var(--grad)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="brand"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.2 6.3 6.3 2.2-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-2.2z"/></svg></i><span>Xíu Beauty</span></h1>
+  <button class="btn" id="openBtn">Mở ảnh</button>
+  <button class="btn fill" id="saveBtn" disabled>Lưu</button>
+</header>
+<input type="file" id="file" accept="image/*,video/*" hidden>
+<input type="file" id="bgfile" accept="image/*" hidden>
+
+<div id="stage">
+  <div id="empty">
+    <div class="blob"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.4L19.5 10l-5.6 1.7L12 17l-1.9-5.3L4.5 10l5.6-1.6z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg></div>
+    <h2>Chọn ảnh để làm đẹp</h2>
+    <p>Làm mịn da, trang điểm, bóp dáng, đổi nền và chỉnh video. Ảnh chỉ xử lý trong máy, không gửi đi đâu.</p>
+    <button class="btn fill" id="openBtn2">Chọn ảnh hoặc video</button>
+  </div>
+  <canvas id="out"></canvas>
+  <div id="msg" role="status"></div>
+  <button id="cmp">Giữ để xem ảnh gốc</button>
+</div>
+
+<div id="sheet">
+<div id="vbar">
+  <div class="r"><button id="play" aria-label="Phát hoặc dừng">▶</button><span id="tlab">0:00</span>
+    <span style="flex:none">từ</span><input type="range" id="tstart" min="0" max="1000" value="0" aria-label="Điểm bắt đầu">
+    <span style="flex:none">đến</span><input type="range" id="tend" min="0" max="1000" value="1000" aria-label="Điểm kết thúc"></div>
+</div>
+
+<div id="panel">
+  <div class="pn on" id="p-face" data-tools>
+    <div class="pre"><button class="tool hot" id="oneTap"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.4L19.5 10l-5.6 1.7L12 17l-1.9-5.3L4.5 10l5.6-1.6z"/></svg></span><em>1 chạm</em></button><button class="tool" id="resetAll"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 102.3-5.7"/><path d="M4 4v4h4"/></svg></span><em>Đặt lại</em></button></div>
+    <label class="row" data-icon="smooth"><span>Mịn da</span><input type="range" min="0" max="100" value="0" data-k="smooth"></label>
+    <label class="row" data-icon="white"><span>Trắng da</span><input type="range" min="0" max="100" value="0" data-k="white"></label>
+    <label class="row" data-icon="slimFace"><span>Thon mặt</span><input type="range" min="0" max="100" value="0" data-k="slimFace"></label>
+    <label class="row" data-icon="eyes"><span>To mắt</span><input type="range" min="0" max="100" value="0" data-k="eyes"></label>
+    <label class="row" data-icon="chin"><span>Thon cằm</span><input type="range" min="0" max="100" value="0" data-k="chin"></label>
+    <label class="row" data-icon="nose"><span>Thu mũi</span><input type="range" min="0" max="100" value="0" data-k="nose"></label>
+  </div>
+  <div class="pn" id="p-makeup" data-tools>
+    <div class="mk" data-icon="lip" data-label="Son môi"><div class="sw" data-sw="lip.color"></div>
+      <label class="row"><span>Độ đậm</span><input type="range" min="0" max="100" value="0" data-k="lip.amt"></label></div>
+    <div class="mk" data-icon="blush" data-label="Má hồng"><div class="sw" data-sw="blush.color"></div>
+      <label class="row"><span>Độ đậm</span><input type="range" min="0" max="100" value="0" data-k="blush.amt"></label></div>
+    <div class="mk" data-icon="shadow" data-label="Màu mắt"><div class="sw" data-sw="shadow.color"></div>
+      <label class="row"><span>Độ đậm</span><input type="range" min="0" max="100" value="0" data-k="shadow.amt"></label></div>
+    <div class="mk" data-icon="liner" data-label="Kẻ mắt">
+      <label class="row"><span>Độ đậm</span><input type="range" min="0" max="100" value="0" data-k="liner.amt"></label></div>
+  </div>
+  <div class="pn" id="p-body" data-tools>
+    <p class="note">Dùng cho ảnh thấy rõ cả người. Đứng thẳng, chụp từ đầu đến chân sẽ đẹp nhất.</p>
+    <label class="row" data-icon="waist"><span>Thon eo</span><input type="range" min="0" max="100" value="0" data-k="waist"></label>
+    <label class="row" data-icon="slimBody"><span>Thon người</span><input type="range" min="0" max="100" value="0" data-k="slimBody"></label>
+    <label class="row" data-icon="legs"><span>Chân dài</span><input type="range" min="0" max="100" value="0" data-k="legs"></label>
+  </div>
+  <div class="pn" id="p-color">
+    <label class="row show"><span>Độ đậm</span><input type="range" min="0" max="100" value="100" data-k="filterAmt"></label>
+    <div class="chips" id="fcats"></div>
+    <div class="tools" id="filters"></div>
+  </div>
+  <div class="pn" id="p-adjust" data-tools>
+    <label class="row" data-icon="flash"><span>Đèn flash</span><input type="range" min="0" max="100" value="0" data-k="flash"></label>
+    <label class="row" data-icon="bright"><span>Sáng</span><input type="range" min="-100" max="100" value="0" data-k="bright"></label>
+    <label class="row" data-icon="contrast"><span>Tương phản</span><input type="range" min="-100" max="100" value="0" data-k="contrast"></label>
+    <label class="row" data-icon="sat"><span>Rực màu</span><input type="range" min="-100" max="100" value="0" data-k="sat"></label>
+    <label class="row" data-icon="warm"><span>Ấm / Lạnh</span><input type="range" min="-100" max="100" value="0" data-k="warm"></label>
+    <label class="row" data-icon="sharp"><span>Nét ảnh</span><input type="range" min="0" max="100" value="0" data-k="sharp"></label>
+  </div>
+  <div class="pn" id="p-bg">
+    <div class="chips"><button class="chip on" data-bg="none">Giữ nguyên</button><button class="chip" data-bg="blur">Mờ nền</button><button class="chip" id="bgPick">Chọn ảnh nền</button></div>
+    <div class="sw" id="bgsw"></div>
+    <label class="row show"><span>Độ mờ</span><input type="range" min="0" max="100" value="60" data-k="bg.blur"></label>
+    <p class="note">Em tự tách người ra khỏi nền. Chọn màu hoặc ảnh khác để thay nền.</p>
+  </div>
+  <div class="pn" id="p-crop">
+    <div class="chips" id="ratios"></div>
+    <div class="chips"><button class="chip" id="rotBtn">Xoay 90°</button></div>
+  </div>
+</div>
+
+<nav id="tabs">
+  <button class="on" data-t="face"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.4L19.5 10l-5.6 1.7L12 17l-1.9-5.3L4.5 10l5.6-1.6z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg>Làm đẹp</button>
+  <button data-t="makeup"><svg viewBox="0 0 24 24"><path d="M3 12.5c2-3.2 5-4.2 9-2.2 4-2 7-1 9 2.2-2 4-5 6-9 6s-7-2-9-6z"/><path d="M3 12.5h18"/></svg>Trang điểm</button>
+  <button data-t="body"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><path d="M8.5 21l1.4-7.5L7 11l3.2-2.2h3.6L17 11l-2.9 2.5L15.5 21"/></svg>Dáng</button>
+  <button data-t="color"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="5.5"/><circle cx="15" cy="9" r="5.5"/><circle cx="12" cy="15" r="5.5"/></svg>Bộ lọc</button>
+  <button data-t="adjust"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Chỉnh ảnh</button>
+  <button data-t="bg"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg>Nền</button>
+  <button data-t="crop"><svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 002 2h14M2 6h14a2 2 0 012 2v14"/></svg>Cắt</button>
+</nav>
+</div>
+
+<script type="module">
+/* ====================== CÀI ĐẶT & HẰNG SỐ ====================== */
+const VER='0.10.14';
+const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+VER;
+const MODELS={
+  face:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+  pose:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+  seg:'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite'
+};
+const FACE_OVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const LIPS_OUT=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146];
+const LIPS_IN=[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95];
+const EYE_R=[33,246,161,160,159,158,157,173,133,155,154,153,145,144,163,7];
+const EYE_L=[362,398,384,385,386,387,388,466,263,249,390,373,374,380,381,382];
+const UP_R=[33,246,161,160,159,158,157,173,133];
+const UP_L=[362,398,384,385,386,387,388,466,263];
+const BROW_R=[70,63,105,66,107,55,65,52,53,46];
+const BROW_L=[300,293,334,296,336,285,295,282,283,276];
+
+/* ---- Bộ lọc: 4 nhóm. sh = pha màu vùng tối, hi = pha màu vùng sáng, curve = đường cong phim, glow = ánh mơ, grain = hạt phim ---- */
+const FD={bright:0,contrast:0,sat:0,warm:0,fade:0,vig:0,tint:[1,1,1],sh:[0,0,0],hi:[0,0,0],curve:0,grain:0,glow:0};
+const CATS=['Chân dung','Phim','Đen trắng','Phong cảnh'];
+const FILTERS={};
+{const def=(cat,k,n,o)=>{FILTERS[k]=Object.assign({},FD,{n,cat},o)};
+FILTERS.none=Object.assign({},FD,{n:'Gốc',cat:'*'});
+def('Chân dung','tunhien','Tự nhiên',{bright:.08,contrast:.04,sat:.06,warm:.04,curve:.15,glow:.08});
+def('Chân dung','sang','Sáng da',{bright:.28,contrast:-.02,sat:.08,warm:.06,fade:.05,glow:.2,hi:[.03,.015,0]});
+def('Chân dung','hong','Hồng nude',{bright:.18,contrast:-.06,sat:.02,warm:.12,fade:.1,tint:[1.05,.985,1.01],sh:[.03,0,.015],glow:.22});
+def('Chân dung','kem','Kem sữa',{bright:.2,contrast:-.1,sat:-.12,warm:.28,fade:.18,tint:[1.03,1.01,.96],glow:.25});
+def('Chân dung','han','Hàn Quốc',{bright:.3,contrast:-.08,sat:-.06,warm:-.04,fade:.12,tint:[.99,1,1.03],hi:[0,.01,.03],glow:.3});
+def('Chân dung','nhat','Nhật nhẹ',{bright:.22,contrast:-.14,sat:-.22,warm:-.08,fade:.26,tint:[.97,1.01,1.03],glow:.2,grain:.15});
+def('Chân dung','momang','Mơ màng',{bright:.2,contrast:-.12,sat:.05,warm:.1,fade:.15,glow:.7,sh:[.04,0,.04]});
+def('Chân dung','trongveo','Trong veo',{bright:.15,contrast:.08,sat:.18,warm:-.06,curve:.2,glow:.1});
+def('Phim','kodak','Kodak',{bright:.02,contrast:.12,sat:.1,warm:.22,fade:.12,curve:.3,grain:.45,vig:.25,sh:[.02,0,-.02],hi:[.04,.02,-.02]});
+def('Phim','fuji','Fuji',{contrast:.1,sat:.06,warm:-.05,fade:.15,curve:.25,grain:.4,vig:.2,sh:[-.02,.03,.02],tint:[.98,1.03,1]});
+def('Phim','cinema','Điện ảnh',{contrast:.18,sat:.05,fade:.1,curve:.35,vig:.35,sh:[-.04,.01,.06],hi:[.07,.03,-.03]});
+def('Phim','polaroid','Polaroid',{bright:.08,contrast:-.05,sat:-.1,warm:.2,fade:.3,vig:.3,grain:.3,tint:[1.04,1,.94],sh:[.02,.03,.04]});
+def('Phim','retro','Thập niên 70',{contrast:.05,sat:-.18,warm:.4,fade:.32,vig:.4,grain:.5,tint:[1.07,1,.88]});
+def('Phim','mua','Ngày mưa',{bright:-.05,contrast:.08,sat:-.25,warm:-.3,fade:.15,vig:.3,grain:.2,sh:[-.02,.01,.05]});
+def('Đen trắng','dentrang','Đen trắng',{sat:-1,contrast:.18,curve:.25,vig:.2,grain:.2});
+def('Đen trắng','noir','Noir',{sat:-1,contrast:.45,bright:-.08,curve:.45,vig:.5,grain:.35});
+def('Đen trắng','bacnhat','Bạc nhạt',{sat:-1,contrast:-.1,fade:.3,bright:.1,grain:.25});
+def('Phong cảnh','hoanghon','Hoàng hôn',{bright:.05,contrast:.1,sat:.25,warm:.5,vig:.2,tint:[1.08,.98,.9],glow:.25,hi:[.05,0,-.03]});
+def('Phong cảnh','nangvang','Nắng vàng',{bright:.15,contrast:.08,sat:.15,warm:.38,glow:.35,hi:[.04,.02,-.02]});
+def('Phong cảnh','lanh','Mát lạnh',{bright:.05,contrast:.06,sat:.05,warm:-.45,tint:[.95,1,1.08]});
+def('Phong cảnh','rung','Rừng xanh',{contrast:.1,sat:.25,warm:-.1,tint:[.97,1.04,.97],sh:[-.02,.03,0],curve:.2});
+def('Phong cảnh','amthuc','Ẩm thực',{bright:.1,contrast:.15,sat:.35,warm:.2,curve:.25,vig:.15});}
+const PAL={
+  lip:['#d6405f','#e8766f','#c1597a','#b3203a','#8e2b3a','#f0a1a8','#ff5c8a'],
+  blush:['#f48fa0','#f6a58a','#e57a8c','#d9798a'],
+  shadow:['#c98b8b','#b07a9e','#a67c52','#e0b08a','#7a8fb5','#8a6a5a']
+};
+const BGS=[{c:['#ffffff']},{c:['#ffd9e2','#ffb3c6']},{c:['#fff1dc','#f6d9b8']},{c:['#d9efff','#a9d6f5']},{c:['#e0f5e3','#a9dbb2']},{c:['#e8ddff','#c3a9f5']},{c:['#ffd1a6','#ff8fa3']},{c:['#2a2326']}];
+const RATIOS=[['Gốc',0],['1:1',1],['3:4',3/4],['4:5',4/5],['9:16',9/16],['16:9',16/9]];
+
+/* ====================== TRẠNG THÁI ====================== */
+const S={flash:0,smooth:0,white:0,slimFace:0,eyes:0,chin:0,nose:0,waist:0,slimBody:0,legs:0,
+  bright:0,contrast:0,sat:0,warm:0,sharp:0,filter:'none',filterAmt:1,
+  lip:{color:PAL.lip[0],amt:0},blush:{color:PAL.blush[0],amt:0},shadow:{color:PAL.shadow[0],amt:0},liner:{amt:0},
+  bg:{mode:'none',blur:.6,gi:0,img:null}};
+const $=s=>document.querySelector(s);
+const out=$('#out');
+let media=null,isVideo=false,video=null,nw=0,nh=0,W=0,H=0,sc=1,rot=0,ratio=0;
+const mk=()=>document.createElement('canvas');
+const srcC=mk(),comp=mk(),pc=mk(),bgC=mk(),featherC=mk(),maskC=mk(),segC=mk(),smallC=mk();
+let dirtySrc=false,dirtyComp=true,showOrig=false,version=0;
+let det={version:-1,faces:[],pose:null,done:{},maskBuilt:false,warned:false,segInvert:null};
+
+/* ====================== TIỆN ÍCH GIAO DIỆN ====================== */
+let msgT;
+function toast(t,ms=2600){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(msgT);if(ms)msgT=setTimeout(()=>m.style.display='none',ms)}
+function hideToast(){$('#msg').style.display='none'}
+const getK=(k)=>k.split('.').reduce((o,p)=>o[p],S);
+function setK(k,v){const a=k.split('.');const l=a.pop();a.reduce((o,p)=>o[p],S)[l]=v}
+const COMPK=/^(lip|blush|shadow|liner|bg)\./;
+function onSlider(el){
+  const k=el.dataset.k;setK(k,el.value/100);
+  if(COMPK.test(k))dirtyComp=true;
+  paint(el);refreshTools();
+  requestRender();
+}
+/* thanh kéo: tô màu + hiện số */
+function paint(el){
+  const mn=+el.min,mx=+el.max,p=(el.value-mn)/(mx-mn)*100;
+  const l=mn<0?Math.min(50,p):0,r=mn<0?Math.max(50,p):p;
+  el.style.setProperty('--l',l+'%');el.style.setProperty('--r',r+'%');
+  if(el.nextElementSibling&&el.nextElementSibling.classList.contains('val'))el.nextElementSibling.textContent=el.value;
+}
+const ICONS={
+  smooth:'<path d="M12 3c3.5 4.2 6 7 6 10a6 6 0 01-12 0c0-3 2.5-5.8 6-10z"/>',
+  white:'<path d="M12 3l1.9 5.4L19.5 10l-5.6 1.7L12 17l-1.9-5.3L4.5 10l5.6-1.6z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
+  slimFace:'<path d="M5 5h14c0 7-3 13-7 15-4-2-7-8-7-15z"/>',
+  eyes:'<path d="M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  chin:'<path d="M5 6v4c0 5 3 9 7 10 4-1 7-5 7-10V6"/><path d="M9 14c1 1.2 2 1.7 3 1.7s2-.5 3-1.7"/>',
+  nose:'<path d="M12 4v10"/><path d="M8.5 16.5c0-1.5 1.5-2.5 3.5-2.5s3.5 1 3.5 2.5-1.5 2.5-3.5 2.5-3.5-1-3.5-2.5z"/>',
+  waist:'<path d="M7 3h10c0 5-3 6-3 9s3 4 3 9H7c0-5 3-6 3-9S7 8 7 3z"/>',
+  slimBody:'<circle cx="12" cy="5" r="2.4"/><path d="M8.5 21l1.4-7.5L7 11l3.2-2.2h3.6L17 11l-2.9 2.5L15.5 21"/>',
+  legs:'<path d="M7 3h10"/><path d="M10 3l-2 18M14 3l2 18"/>',
+  lip:'<path d="M3 12.5c2-3.2 5-4.2 9-2.2 4-2 7-1 9 2.2-2 4-5 6-9 6s-7-2-9-6z"/><path d="M3 12.5h18"/>',
+  blush:'<circle cx="8" cy="13" r="4.2"/><circle cx="16" cy="13" r="4.2"/>',
+  shadow:'<path d="M3 14c3-5 6-7 9-7s6 2 9 7"/><path d="M5 17.5c2 1.3 4.5 2 7 2s5-.7 7-2"/>',
+  liner:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+  bright:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  contrast:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/>',
+  sat:'<path d="M12 3a9 9 0 100 18c1.6 0 2.1-1.1 1.6-2.3s0-2.2 1.5-2.2H17a4 4 0 004-4c0-5-4-9.5-9-9.5z"/><circle cx="8" cy="10" r=".9"/><circle cx="12" cy="7.5" r=".9"/><circle cx="16" cy="10" r=".9"/>',
+  warm:'<path d="M10 14V5a2 2 0 014 0v9a4 4 0 11-4 0z"/>',
+  sharp:'<path d="M12 4l9 16H3z"/>',
+  flash:'<path d="M13 2L5 13.5h6L10 22l9-12h-6z"/>'
+};
+const svgI=k=>`<svg viewBox="0 0 24 24">${ICONS[k]||''}</svg>`;
+function initTools(){
+  document.querySelectorAll('.pn[data-tools]').forEach(pn=>{
+    const items=[...pn.querySelectorAll(':scope > .row, :scope > .mk')];
+    const strip=document.createElement('div');strip.className='tools';
+    const pre=pn.querySelector('.pre');if(pre){[...pre.children].forEach(c=>strip.appendChild(c));pre.remove()}
+    items.forEach((it,i)=>{
+      const label=it.dataset.label||it.querySelector('span').textContent;
+      const b=document.createElement('button');b.className='tool';b.dataset.i=i;
+      b.innerHTML=`<span class="ic">${svgI(it.dataset.icon)}</span><em>${label}</em>`;
+      b._item=it;b._inp=it.querySelector('input[data-k]');
+      b.onclick=()=>selectTool(pn,i);strip.appendChild(b);
+    });
+    pn.appendChild(strip);pn._items=items;selectTool(pn,0);
+  });
+}
+function selectTool(pn,i){
+  pn._items.forEach((it,j)=>it.classList.toggle(it.classList.contains('mk')?'show':'show',j===i));
+  pn.querySelectorAll('.tool[data-i]').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));
+}
+function refreshTools(){
+  document.querySelectorAll('.tool[data-i]').forEach(b=>{if(!b._inp)return;const d=+b._inp.defaultValue;b.classList.toggle('used',+b._inp.value!==d)});
+}
+document.querySelectorAll('input[data-k]').forEach(el=>el.addEventListener('input',()=>onSlider(el)));
+function syncUI(){
+  document.querySelectorAll('input[data-k]').forEach(el=>{el.value=Math.round(getK(el.dataset.k)*100)});
+  document.querySelectorAll('[data-sw]').forEach(b=>{const cur=getK(b.dataset.sw);b.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.c===cur))});
+  document.querySelectorAll('#filters .tool').forEach(c=>c.classList.toggle('sel',c.dataset.f===S.filter));
+  document.querySelectorAll('input[data-k]').forEach(paint);refreshTools();
+  document.querySelectorAll('[data-bg]').forEach(c=>c.classList.toggle('on',c.dataset.bg===S.bg.mode));
+}
+// tab
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pn').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t));
+  if(b.dataset.t==='color')makeThumbs();});
+// bảng màu son/má/mắt
+document.querySelectorAll('[data-sw]').forEach(box=>{
+  const key=box.dataset.sw,name=key.split('.')[0];
+  PAL[name].forEach(c=>{const b=document.createElement('button');b.style.background=c;b.dataset.c=c;
+    b.onclick=()=>{setK(key,c);if(getK(name+'.amt')===0){setK(name+'.amt',.5)}dirtyComp=true;syncUI();requestRender()};box.appendChild(b)});
+});
+// bộ lọc
+function filterColors(f){ // màu đại diện của bộ lọc (ô xem trước)
+  const g=c=>{let [r,gg,b]=c;const l=.3*r+.59*gg+.11*b,s=1+f.sat;[r,gg,b]=[l+(r-l)*s,l+(gg-l)*s,l+(b-l)*s];
+    const br=1+f.bright*.5;r=r*br+f.warm*30;gg=gg*br+f.warm*8;b=b*br-f.warm*30;
+    r*=f.tint[0];gg*=f.tint[1];b*=f.tint[2];const q=f.fade;r=r*(1-.25*q)+25*q;gg=gg*(1-.25*q)+25*q;b=b*(1-.25*q)+25*q;
+    const cl=v=>Math.max(0,Math.min(255,Math.round(v)));return`rgb(${cl(r)},${cl(gg)},${cl(b)})`};
+  return[g([248,214,196]),g([206,140,150])];
+}
+let curCat=CATS[0],thumbKey='',loadId=0;const thumbDone=new Set();
+for(const [k,f] of Object.entries(FILTERS)){const b=document.createElement('button');b.className='tool tile'+(k==='none'?' sel':'');b.dataset.f=k;b.dataset.cat=f.cat;
+  const [c1,c2]=filterColors(f);const cv=document.createElement('canvas');cv.width=cv.height=96;cv.style.background=`linear-gradient(145deg,${c1},${c2})`;
+  b.innerHTML=`<span class="ic"></span><em>${f.n}</em>`;b.querySelector('.ic').appendChild(cv);b._cv=cv;
+  b.onclick=()=>{S.filter=k;syncUI();requestRender()};$('#filters').appendChild(b)}
+CATS.forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.dataset.c=c;b.onclick=()=>showCat(c);$('#fcats').appendChild(b)});
+function showCat(c){
+  curCat=c;$('#filters').scrollLeft=0;
+  document.querySelectorAll('#filters .tool').forEach(t=>t.style.display=(t.dataset.f==='none'||t.dataset.cat===c)?'':'none');
+  document.querySelectorAll('#fcats .chip').forEach(x=>x.classList.toggle('on',x.dataset.c===c));
+  makeThumbs();
+}
+// ảnh xem trước: vẽ chính ảnh của chị với từng bộ lọc (chỉ làm cho nhóm đang xem)
+function makeThumbs(){
+  if(!media||!W||!$('#p-color').classList.contains('on'))return;
+  const key=loadId+':'+version;
+  if(thumbKey!==key){thumbKey=key;thumbDone.clear()}
+  if(thumbDone.has(curCat))return;
+  const m=Math.min(W,H),sx=(W-m)/2,sy=Math.max(0,(H-m)*.2);
+  document.querySelectorAll('#filters .tool').forEach(t=>{
+    if(!(t.dataset.cat===curCat||t.dataset.f==='none'))return;
+    renderGL(false,{filter:t.dataset.f});
+    t._cv.getContext('2d').drawImage(out,sx,sy,m,m,0,0,96,96);
+  });
+  thumbDone.add(curCat);renderGL(false);
+}
+// nền
+BGS.forEach((g,i)=>{const b=document.createElement('button');b.style.background=g.c.length>1?`linear-gradient(${g.c.join(',')})`:g.c[0];
+  b.onclick=()=>{S.bg.mode='color';S.bg.gi=i;dirtyComp=true;syncUI();ensureSegNeeded();requestRender()};$('#bgsw').appendChild(b)});
+document.querySelectorAll('[data-bg]').forEach(c=>c.onclick=()=>{S.bg.mode=c.dataset.bg;dirtyComp=true;syncUI();requestRender()});
+$('#bgPick').onclick=()=>$('#bgfile').click();
+$('#bgfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S.bg.img=await createImageBitmap(f);S.bg.mode='image';dirtyComp=true;syncUI();requestRender()}catch(_){toast('Em chưa mở được ảnh nền này')}e.target.value=''};
+function ensureSegNeeded(){}
+// cắt
+RATIOS.forEach(([n,r],i)=>{const b=document.createElement('button');b.className='chip'+(i===0?' on':'');b.textContent=n;
+  b.onclick=()=>{ratio=r;document.querySelectorAll('#ratios .chip').forEach(x=>x.classList.toggle('on',x===b));relayout()};$('#ratios').appendChild(b)});
+$('#rotBtn').onclick=()=>{rot=(rot+1)%4;relayout()};
+// làm đẹp 1 chạm / đặt lại
+const ZERO={flash:0,smooth:0,white:0,slimFace:0,eyes:0,chin:0,nose:0,waist:0,slimBody:0,legs:0,bright:0,contrast:0,sat:0,warm:0,sharp:0};
+$('#oneTap').onclick=()=>{Object.assign(S,{smooth:.55,white:.25,slimFace:.3,eyes:.3,chin:.2,nose:.15,sharp:.15,filter:'sang',filterAmt:.5});
+  S.lip.amt=.5;S.blush.amt=.35;S.shadow.amt=0;dirtyComp=true;syncUI();requestRender()};
+$('#resetAll').onclick=()=>{Object.assign(S,ZERO,{filter:'none',filterAmt:1});S.lip.amt=S.blush.amt=S.shadow.amt=S.liner.amt=0;S.bg.mode='none';dirtyComp=true;syncUI();requestRender()};
+
+/* ====================== MỞ ẢNH / VIDEO ====================== */
+for(const id of ['openBtn','openBtn2'])$('#'+id).onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{ if(f.type.startsWith('video'))await loadVideo(f);else await loadImage(f)}catch(err){console.error(err);toast('Em chưa mở được tệp này, chị thử ảnh/video khác nhé',4000)}};
+async function loadImage(f){
+  stopVideo();
+  let bmp;try{bmp=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(_){bmp=await createImageBitmap(f)}
+  media=bmp;isVideo=false;nw=bmp.width;nh=bmp.height;rot=0;ratio=0;resetRatioUI();
+  $('#vbar').style.display='none';afterOpen();
+}
+async function loadVideo(f){
+  stopVideo();
+  const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no});
+  video=v;media=v;isVideo=true;nw=v.videoWidth;nh=v.videoHeight;rot=0;ratio=0;resetRatioUI();
+  tStart=0;tEnd=v.duration;$('#tstart').value=0;$('#tend').value=1000;
+  v.onseeked=()=>requestRender();v.onended=()=>{pauseVideo()};
+  $('#vbar').style.display='block';updateTLab();afterOpen();
+}
+function resetRatioUI(){document.querySelectorAll('#ratios .chip').forEach((x,i)=>x.classList.toggle('on',i===0))}
+function afterOpen(){
+  loadId++;
+  $('#empty').style.display='none';out.style.display='block';$('#cmp').style.display='block';$('#saveBtn').disabled=false;
+  det={version:-1,faces:[],pose:null,done:{},maskBuilt:false,warned:false,segInvert:null};
+  relayout();
+}
+function relayout(){
+  if(!media)return;
+  const rw=rot%2?nh:nw,rh=rot%2?nw:nh;let cw=rw,ch=rh;
+  if(ratio){if(cw/ch>ratio)cw=ch*ratio;else ch=cw/ratio}
+  const maxD=isVideo?720:1600;sc=Math.min(1,maxD/Math.max(cw,ch));
+  W=Math.round(cw*sc);H=Math.round(ch*sc);if(isVideo){W&=~1;H&=~1}
+  for(const c of [srcC,comp,pc,bgC,featherC,out]){c.width=W;c.height=H}
+  maskC.width=Math.max(2,W>>1);maskC.height=Math.max(2,H>>1);
+  glSizeChanged=true;dirtySrc=true;dirtyComp=true;requestRender();
+}
+
+/* ====================== NHẬN DIỆN (MediaPipe) ====================== */
+let visionP=null,tasks={},lastTs={};
+// Ưu tiên tệp đi kèm trong thư mục ai/ (chạy được cả trên trang link); không có thì tải từ mạng
+const LOCAL={face:'face_model.js',pose:'pose_model.js',seg:'seg_model.js'};
+let aiBaseP=null;
+function aiBase(){
+  if(!aiBaseP)aiBaseP=fetch('./ai/seg_model.js').then(r=>r.ok?'./ai':'').catch(()=>'');
+  return aiBaseP;
+}
+function loadVision(){
+  if(!visionP)visionP=(async()=>{const b=await aiBase();
+    const m=b?await import(b+'/vision_bundle.js'):await import(CDN+'/vision_bundle.mjs');
+    const fs=await m.FilesetResolver.forVisionTasks(b?b+'/wasm':CDN+'/wasm');return{m,fs}})();
+  visionP.catch(()=>{visionP=null});
+  return visionP;
+}
+async function getTask(kind){
+  const mode=isVideo?'VIDEO':'IMAGE';
+  if(!tasks[kind]){
+    toast('Đang tải bộ làm đẹp lần đầu, chị đợi em một chút nhé…',0);
+    let m,fs;try{({m,fs}=await loadVision())}catch(e){hideToast();throw new Error('AI')}
+    const ab=await aiBase();const base={};
+    if(ab){const b64=(await import(ab+'/'+LOCAL[kind])).default;const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);base.modelAssetBuffer=u8}
+    else base.modelAssetPath=MODELS[kind];
+    const mkOpts=(delegate)=>{const o={baseOptions:{...base,delegate},runningMode:mode};
+      if(kind==='face'){o.numFaces=3}
+      if(kind==='pose'){o.numPoses=1}
+      if(kind==='seg'){o.outputCategoryMask=true;o.outputConfidenceMasks=false}
+      return o};
+    const cls={face:m.FaceLandmarker,pose:m.PoseLandmarker,seg:m.ImageSegmenter}[kind];
+    let t;try{t=await cls.createFromOptions(fs,mkOpts('GPU'))}catch(e){console.warn('GPU lỗi, dùng CPU',e);t=await cls.createFromOptions(fs,mkOpts('CPU'))}
+    t._mode=mode;tasks[kind]=t;hideToast();
+  }
+  const t=tasks[kind];
+  if(t._mode!==mode){await t.setOptions({runningMode:mode});t._mode=mode}
+  return t;
+}
+function ts(kind){const n=Math.max(performance.now(),(lastTs[kind]||0)+1);lastTs[kind]=n;return n}
+let aiFailed=false;
+function needs(){
+  if(aiFailed)return{face:false,pose:false,seg:false};
+  const f=S.flash>0||S.smooth>0||S.white>0||S.slimFace>0||S.eyes>0||S.chin>0||S.nose>0||S.lip.amt>0||S.blush.amt>0||S.shadow.amt>0||S.liner.amt>0;
+  const p=S.waist>0||S.slimBody>0||S.legs>0;
+  const s=S.bg.mode!=='none';
+  return{face:f||s,pose:p,seg:s};
+}
+async function ensureDetect(){
+  if(isVideo){det.done={};det.maskBuilt=false;det.warned=true}
+  else if(det.version!==version){det={version,faces:[],pose:null,done:{},maskBuilt:false,warned:false,segInvert:null}}
+  const need=needs();
+  if(need.face&&!det.done.face){
+    const t=await getTask('face');
+    const r=isVideo?t.detectForVideo(srcC,ts('face')):t.detect(srcC);
+    det.faces=r.faceLandmarks||[];det.done.face=true;det.maskBuilt=false;
+    if(!det.faces.length&&!det.warned){det.warned=true;toast('Em chưa thấy khuôn mặt trong ảnh này 🥲')}
+  }
+  if(need.pose&&!det.done.pose){
+    const t=await getTask('pose');
+    const r=isVideo?t.detectForVideo(srcC,ts('pose')):t.detect(srcC);
+    det.pose=(r.landmarks&&r.landmarks[0])||null;det.done.pose=true;
+    if(!det.pose&&!isVideo)toast('Em chưa thấy dáng người, chị thử ảnh thấy rõ cả người nhé');
+  }
+  if(need.seg&&!det.done.seg){
+    const t=await getTask('seg');
+    const r=isVideo?t.segmentForVideo(srcC,ts('seg')):t.segment(srcC);
+    buildSeg(r);det.done.seg=true;dirtyComp=true;
+  }
+}
+function buildSeg(r){
+  const m=r.categoryMask;if(!m){return}
+  const w=m.width,h=m.height,arr=m.getAsUint8Array();
+  // tự đoán chiều của mặt nạ bằng vị trí mũi (nếu có mặt)
+  if(det.segInvert===null||isVideo){
+    det.segInvert=false;
+    const f=det.faces[0];
+    if(f){const x=Math.min(w-1,Math.max(0,Math.round(f[4].x*w))),y=Math.min(h-1,Math.max(0,Math.round(f[4].y*h)));det.segInvert=arr[y*w+x]===0}
+  }
+  segC.width=w;segC.height=h;const g=segC.getContext('2d');const id=g.createImageData(w,h);const inv=det.segInvert;
+  for(let i=0;i<arr.length;i++){const on=(arr[i]>0)!==inv;id.data[i*4+3]=on?255:0}
+  g.putImageData(id,0,0);
+  if(m.close)m.close();if(r.close)r.close();
+  // làm mềm viền
+  const fg=featherC.getContext('2d');fg.clearRect(0,0,W,H);
+  blurDraw(fg,c=>c.drawImage(segC,0,0,W,H),'#000',1,Math.max(2,W/260));
+}
+
+/* ====================== VẼ TRANG ĐIỂM (2D) ====================== */
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+// vẽ hình mờ viền bằng bóng đổ (chạy được cả trên iPhone)
+function blurDraw(ctx,fn,color,alpha,blur){
+  const off=20000;ctx.save();ctx.globalAlpha*=alpha;ctx.shadowColor=color;ctx.shadowBlur=blur;ctx.shadowOffsetX=off;ctx.shadowOffsetY=0;
+  ctx.translate(-off,0);fn(ctx);ctx.restore();
+}
+function addPoly(c,lm,idx,s=1){idx.forEach((i,k)=>{const x=lm[i].x*W*s,y=lm[i].y*H*s;k?c.lineTo(x,y):c.moveTo(x,y)});c.closePath()}
+const dist=(a,b)=>Math.hypot((a.x-b.x)*W,(a.y-b.y)*H);
+function drawMakeup(ctx,lm){
+  const fw=dist(lm[234],lm[454]);const bl=fw*.012+1;
+  const P=i=>[lm[i].x*W,lm[i].y*H];
+  if(S.shadow.amt>0){
+    const ew=dist(lm[33],lm[133]);
+    for(const up of [UP_R,UP_L]){
+      blurDraw(ctx,c=>{c.globalCompositeOperation='multiply';c.fillStyle='#000';c.beginPath();
+        up.forEach((i,k)=>{const [x,y]=P(i);k?c.lineTo(x,y):c.moveTo(x,y)});
+        for(let k=up.length-1;k>=0;k--){const [x,y]=P(up[k]);const bell=Math.sin(Math.PI*k/(up.length-1))*.85+.25;c.lineTo(x,y-ew*.5*bell)}
+        c.closePath();c.fill()},S.shadow.color,.75*S.shadow.amt,ew*.14+1);
+    }
+  }
+  if(S.liner.amt>0){
+    const ew=dist(lm[33],lm[133]);
+    for(const up of [UP_R,UP_L]){
+      blurDraw(ctx,c=>{c.globalCompositeOperation='source-over';c.strokeStyle='#000';c.lineWidth=ew*.075+1;c.lineJoin='round';c.lineCap='round';c.beginPath();
+        up.forEach((i,k)=>{const [x,y]=P(i);k?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()},'#1b0f12',.95*S.liner.amt,.8);
+    }
+  }
+  if(S.blush.amt>0){
+    for(const i of [205,425]){const [x,y]=P(i);const r=fw*.2;
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(S.blush.color,.6*S.blush.amt));g.addColorStop(1,rgba(S.blush.color,0));
+      ctx.save();ctx.globalCompositeOperation='source-over';ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore()}
+  }
+  if(S.lip.amt>0){
+    const path=c=>{c.fillStyle='#000';c.beginPath();addPoly(c,lm,LIPS_OUT);addPoly(c,lm,LIPS_IN);c.fill('evenodd')};
+    blurDraw(ctx,c=>{c.globalCompositeOperation='color';path(c)},S.lip.color,Math.min(1,.9*S.lip.amt),bl);
+    blurDraw(ctx,c=>{c.globalCompositeOperation='source-over';path(c)},S.lip.color,.22*S.lip.amt,bl);
+  }
+}
+function compose(){
+  const ctx=comp.getContext('2d');ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.shadowColor='transparent';ctx.shadowBlur=0;
+  ctx.drawImage(srcC,0,0);
+  if(S.bg.mode!=='none'&&det.done.seg){
+    const b=bgC.getContext('2d');b.globalCompositeOperation='source-over';b.clearRect(0,0,W,H);
+    if(S.bg.mode==='blur'){
+      const d=3+S.bg.blur*28;smallC.width=Math.max(2,Math.round(W/d));smallC.height=Math.max(2,Math.round(H/d));
+      const sg=smallC.getContext('2d');sg.imageSmoothingQuality='high';sg.drawImage(srcC,0,0,smallC.width,smallC.height);
+      b.imageSmoothingQuality='high';b.drawImage(smallC,0,0,W,H);
+    }else if(S.bg.mode==='color'){
+      const cs=BGS[S.bg.gi].c;if(cs.length>1){const g=b.createLinearGradient(0,0,0,H);cs.forEach((c,i)=>g.addColorStop(i/(cs.length-1),c));b.fillStyle=g}else b.fillStyle=cs[0];b.fillRect(0,0,W,H);
+    }else if(S.bg.mode==='image'&&S.bg.img){
+      const im=S.bg.img;const k=Math.max(W/im.width,H/im.height);const dw=im.width*k,dh=im.height*k;b.drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh);
+    }
+    const p=pc.getContext('2d');p.globalCompositeOperation='source-over';p.clearRect(0,0,W,H);p.drawImage(srcC,0,0);
+    p.globalCompositeOperation='destination-in';p.drawImage(featherC,0,0);p.globalCompositeOperation='source-over';
+    ctx.drawImage(bgC,0,0);ctx.drawImage(pc,0,0);
+  }
+  for(const lm of det.faces)drawMakeup(ctx,lm);
+  ctx.globalCompositeOperation='source-over';
+}
+function buildSkinMask(){
+  const g=maskC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,maskC.width,maskC.height);
+  const s=maskC.width/W;
+  for(const lm of det.faces){
+    const fw=dist(lm[234],lm[454])*s;
+    blurDraw(g,c=>{c.fillStyle='#fff';c.beginPath();addPoly(c,lm,FACE_OVAL,s);c.fill()},'#fff',1,fw*.05+1);
+    for(const f of [EYE_R,EYE_L,BROW_R,BROW_L,LIPS_OUT]){
+      blurDraw(g,c=>{c.fillStyle='#000';c.strokeStyle='#000';c.lineWidth=fw*.03;c.beginPath();addPoly(c,lm,f,s);c.fill();c.stroke()},'#000',1,fw*.025+1);
+    }
+  }
+  det.maskBuilt=true;
+}
+
+/* ====================== WEBGL: LÀM MỊN, MÀU, BÓP DÁNG ====================== */
+const VS=`attribute vec2 aPos;varying vec2 vUv;void main(){vUv=vec2(aPos.x*.5+.5,.5-aPos.y*.5);gl_Position=vec4(aPos,0.,1.);}`;
+const FS=`precision highp float;
+varying vec2 vUv;
+uniform sampler2D uTex,uMask;
+uniform vec2 uTexel;uniform float uAspect;
+uniform float uSmooth,uWhite,uBlurR,uSig,uBright,uContrast,uSat,uWarm,uSharp,uFade,uVig;
+uniform vec3 uTint,uSh,uHi;uniform float uCurve,uGrain,uGlow,uFlash,uFlashR;uniform vec2 uFlashC;
+uniform float uHasFace;uniform vec4 uFaceK;uniform vec2 uFaceC;uniform float uFaceR;uniform vec2 uChinT;uniform float uChinR;
+uniform vec2 uLE,uRE,uNose;uniform float uEyeR,uNoseR;
+uniform float uHasBody;uniform vec3 uBodyK;uniform vec4 uBodyA;uniform vec2 uBodyS;
+vec2 bulge(vec2 p,vec2 e,float r,float k){
+  vec2 d=vec2((p.x-e.x)*uAspect,p.y-e.y);float dist=length(d);
+  if(dist<r){float f=1.-dist/r;float s=1.-k*f*f;p=e+(p-e)*s;}
+  return p;}
+vec2 warp(vec2 p){
+  if(uHasFace>.5){
+    if(uFaceK.x>0.){
+      vec2 d=vec2((p.x-uFaceC.x)*uAspect,p.y-uFaceC.y);float w=exp(-dot(d,d)/(uFaceR*uFaceR));
+      p.x=uFaceC.x+(p.x-uFaceC.x)*(1.+uFaceK.x*.4*w);}
+    if(uFaceK.z>0.){
+      vec2 d=vec2((p.x-uChinT.x)*uAspect,p.y-uChinT.y);float w=exp(-dot(d,d)/(uChinR*uChinR));
+      p.y+=uFaceK.z*.03*w;p.x=uChinT.x+(p.x-uChinT.x)*(1.+uFaceK.z*.2*w);}
+    if(uFaceK.w>0.){
+      vec2 d=vec2((p.x-uNose.x)*uAspect,p.y-uNose.y);float w=exp(-dot(d,d)/(uNoseR*uNoseR));
+      p.x=uNose.x+(p.x-uNose.x)*(1.+uFaceK.w*.3*w);}
+    if(uFaceK.y>0.){p=bulge(p,uLE,uEyeR,uFaceK.y*.4);p=bulge(p,uRE,uEyeR,uFaceK.y*.4);}
+  }
+  if(uHasBody>.5){
+    float ax=uBodyA.x,sy=uBodyA.y,hy=uBodyA.z,ay=uBodyA.w;
+    float dx=p.x-ax;
+    if(uBodyK.x>0.){
+      float cy=mix(sy,hy,.7);float sg=max(.02,(hy-sy)*.4);float t=(p.y-cy)/sg;float wy=exp(-t*t);
+      float u=dx/uBodyS.x;float wx=exp(-u*u);
+      p.x=ax+dx*(1.+uBodyK.x*.4*wy*wx);}
+    dx=p.x-ax;
+    if(uBodyK.z>0.){
+      float wy=smoothstep(sy,mix(sy,hy,.4),p.y)*(1.-smoothstep(mix(hy,ay,.6),ay,p.y));
+      float u=dx/uBodyS.y;float wx=exp(-u*u);
+      p.x=ax+dx*(1.+uBodyK.z*.3*wy*wx);}
+    if(uBodyK.y>0.){
+      float s=1./(1.+.3*uBodyK.y);
+      if(p.y>hy){ if(p.y<=ay)p.y=hy+(p.y-hy)*s; else p.y=hy+(ay-hy)*s+(p.y-ay);} }
+  }
+  return p;}
+void main(){
+  vec2 p=warp(vUv);
+  vec3 c0=texture2D(uTex,p).rgb;vec3 c=c0;
+  float m=texture2D(uMask,p).r;
+  if(uSmooth>0.&&m>.01){
+    vec3 sum=c;float ws=1.;
+    for(int i=0;i<20;i++){
+      float fi=float(i)+1.;float r=uBlurR*sqrt(fi/20.);float a=fi*2.39996;
+      vec3 s=texture2D(uTex,p+vec2(cos(a)*r,sin(a)*r*uAspect)).rgb;vec3 d=s-c;
+      float w=exp(-dot(d,d)*uSig);sum+=s*w;ws+=w;}
+    c=mix(c,sum/ws,clamp(m*uSmooth*1.15,0.,1.));
+  }
+  if(uWhite>0.){c=mix(c,c+(vec3(1.)-c)*.4,m*uWhite);}
+  if(uSharp>0.){
+    vec3 a=(texture2D(uTex,p+vec2(uTexel.x,0.)).rgb+texture2D(uTex,p-vec2(uTexel.x,0.)).rgb+texture2D(uTex,p+vec2(0.,uTexel.y)).rgb+texture2D(uTex,p-vec2(0.,uTexel.y)).rgb)*.25;
+    c+=(c0-a)*uSharp*1.6*(1.-m*.7);}
+  c=pow(max(c,vec3(0.)),vec3(1./(1.+uBright*.7)));
+  c=(c-.5)*(1.+uContrast)+.5;
+  float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.+uSat);
+  c.r+=uWarm*.08;c.b-=uWarm*.08;c.g+=uWarm*.02;
+  c*=uTint;
+  c=mix(c,c*c*(3.-2.*c),uCurve);
+  float lm=dot(c,vec3(.299,.587,.114));
+  c+=uSh*(1.-smoothstep(0.,.65,lm))+uHi*smoothstep(.35,1.,lm);
+  if(uGlow>0.){
+    vec3 bl=vec3(0.);
+    for(int i=0;i<12;i++){float fi=float(i)+1.;float r=.028*sqrt(fi/12.);float a=fi*2.39996;
+      bl+=texture2D(uTex,p+vec2(cos(a)*r,sin(a)*r*uAspect)).rgb;}
+    bl/=12.;
+    c=mix(c,1.-(1.-c)*(1.-bl),clamp(uGlow*.55,0.,1.));}
+  if(uFlash>0.){
+    vec2 fd=vec2((vUv.x-uFlashC.x)*uAspect,vUv.y-uFlashC.y);
+    float fw=exp(-dot(fd,fd)/(uFlashR*uFlashR));
+    vec3 lit=c*(1.+uFlash*.6*fw);
+    lit=mix(lit,1.-pow(1.-clamp(lit,0.,1.),vec3(1.35)),.4*uFlash);
+    lit=mix(lit,smoothstep(0.,1.,lit),.25*uFlash);
+    lit*=1.-uFlash*.22*(1.-fw);
+    lit+=vec3(.01,.012,.02)*uFlash*fw;
+    c=lit;}
+  c=c*(1.-.25*uFade)+.1*uFade;
+  float dv=distance(vUv,vec2(.5));c*=1.-uVig*smoothstep(.3,.85,dv);
+  float gn=fract(sin(dot(vUv/uTexel,vec2(12.9898,78.233)))*43758.5453);
+  c+=(gn-.5)*uGrain*.14*(1.-.5*lm);
+  gl_FragColor=vec4(clamp(c,0.,1.),1.);
+}`;
+let gl,prog,U={},tex0,tex1,glSizeChanged=true;
+function initGL(){
+  gl=out.getContext('webgl',{preserveDrawingBuffer:true,premultipliedAlpha:false,antialias:false});
+  if(!gl)throw new Error('Máy chưa hỗ trợ đồ họa');
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(prog,'aPos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const mkTex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+    for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
+  tex0=mkTex();tex1=mkTex();
+  gl.uniform1i(u('uTex'),0);gl.uniform1i(u('uMask'),1);
+}
+const u=n=>U[n]||(U[n]=gl.getUniformLocation(prog,n));
+function faceGeom(lm){
+  const A=W/H;const fw=Math.abs(lm[454].x-lm[234].x),fwc=fw*A;
+  const ax=(lm[10].x+lm[152].x)/2,ly=lm[2].y*.4+lm[152].y*.6;
+  const hasIris=lm.length>473;
+  const avg=idx=>[idx.reduce((s,i)=>s+lm[i].x,0)/idx.length,idx.reduce((s,i)=>s+lm[i].y,0)/idx.length];
+  const re=hasIris?[lm[468].x,lm[468].y]:avg(EYE_R),le=hasIris?[lm[473].x,lm[473].y]:avg(EYE_L);
+  const inter=Math.hypot((le[0]-re[0])*A,le[1]-re[1]);
+  return{faceC:[ax,ly],faceR:fwc*.8,chinT:[lm[152].x,lm[152].y-fwc*.05],chinR:fwc*.45,le,re,eyeR:inter*.46,nose:[lm[4].x,lm[4].y],noseR:fwc*.2};
+}
+function bodyGeom(p){
+  const v=i=>(p[i].visibility===undefined?1:p[i].visibility);
+  if(v(11)<.3||v(12)<.3||v(23)<.3||v(24)<.3)return null;
+  const A=W/H;const sy=(p[11].y+p[12].y)/2,hy=(p[23].y+p[24].y)/2;if(hy-sy<.05)return null;
+  const ax=(p[11].x+p[12].x+p[23].x+p[24].x)/4;
+  let ay=(v(27)>.3&&v(28)>.3)?(p[27].y+p[28].y)/2:hy+(hy-sy)*1.7;ay=Math.min(1.6,Math.max(hy+.1,ay));
+  const sw=Math.abs(p[11].x-p[12].x),hw=Math.abs(p[23].x-p[24].x);
+  return{ax,sy,hy,ay,sW:Math.max(.05,hw*1.7),sW2:Math.max(.06,sw*1.3)};
+}
+function renderGL(orig,ov){
+  if(ov)orig=true;  // ảnh xem trước bộ lọc: chỉ áp bộ lọc lên ảnh gốc
+  if(!gl)initGL();
+  if(glSizeChanged){gl.viewport(0,0,W,H);glSizeChanged=false}
+  gl.useProgram(prog);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,orig?srcC:comp);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,maskC);
+  const f=ov?FILTERS[ov.filter]:(orig?FILTERS.none:FILTERS[S.filter]),fa=ov?1:S.filterAmt;
+  const o=orig?0:1;
+  const f1=(n,v)=>gl.uniform1f(u(n),v);
+  gl.uniform2f(u('uTexel'),1/W,1/H);f1('uAspect',W/H);
+  const face=det.faces[0];
+  const faceW=face?Math.abs(face[454].x-face[234].x):.3;
+  f1('uSmooth',o*S.smooth);f1('uWhite',o*S.white);f1('uBlurR',faceW*.035);f1('uSig',120-95*S.smooth);
+  f1('uBright',o*S.bright+f.bright*fa);f1('uContrast',o*S.contrast+f.contrast*fa);f1('uSat',Math.max(-1,o*S.sat+f.sat*fa));f1('uWarm',o*S.warm+f.warm*fa);
+  f1('uSharp',o*S.sharp);f1('uFade',f.fade*fa);f1('uVig',f.vig*fa);
+  gl.uniform3f(u('uTint'),1+(f.tint[0]-1)*fa,1+(f.tint[1]-1)*fa,1+(f.tint[2]-1)*fa);
+  gl.uniform3f(u('uSh'),f.sh[0]*fa,f.sh[1]*fa,f.sh[2]*fa);gl.uniform3f(u('uHi'),f.hi[0]*fa,f.hi[1]*fa,f.hi[2]*fa);
+  f1('uCurve',f.curve*fa);f1('uGrain',f.grain*fa);f1('uGlow',f.glow*fa);
+  // đèn flash: tâm sáng đặt ở khuôn mặt (nếu có), không thì giữa ảnh
+  f1('uFlash',o*S.flash);
+  if(S.flash>0){const fc=face?[face[4].x,face[4].y-faceW*.25*(H/W)]:[.5,.42];gl.uniform2f(u('uFlashC'),fc[0],fc[1]);f1('uFlashR',face?Math.max(.3,faceW*(W/H)*2.4):.62)}
+  const useFace=!orig&&face&&(S.slimFace>0||S.eyes>0||S.chin>0||S.nose>0);
+  f1('uHasFace',useFace?1:0);
+  if(useFace){const g=faceGeom(face);
+    gl.uniform4f(u('uFaceK'),S.slimFace,S.eyes,S.chin,S.nose);gl.uniform2f(u('uFaceC'),...g.faceC);f1('uFaceR',g.faceR);
+    gl.uniform2f(u('uChinT'),...g.chinT);f1('uChinR',g.chinR);gl.uniform2f(u('uLE'),...g.le);gl.uniform2f(u('uRE'),...g.re);f1('uEyeR',g.eyeR);
+    gl.uniform2f(u('uNose'),...g.nose);f1('uNoseR',g.noseR);}
+  const bg=!orig&&det.pose&&(S.waist>0||S.slimBody>0||S.legs>0)?bodyGeom(det.pose):null;
+  f1('uHasBody',bg?1:0);
+  if(bg){gl.uniform3f(u('uBodyK'),S.waist,S.legs,S.slimBody);gl.uniform4f(u('uBodyA'),bg.ax,bg.sy,bg.hy,bg.ay);gl.uniform2f(u('uBodyS'),bg.sW,bg.sW2);}
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+
+/* ====================== VÒNG VẼ CHÍNH ====================== */
+let busy=false,again=false;
+function requestRender(){if(!media)return;if(busy){again=true;return}busy=true;
+  (async()=>{try{do{again=false;await renderOnce()}while(again)}catch(e){console.error(e);
+    toast('Có chút trục trặc, chị thử lại nhé',4000)}finally{busy=false}})()}
+function drawSrc(){
+  const c=srcC.getContext('2d');c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
+  c.translate(W/2,H/2);c.rotate(rot*Math.PI/2);c.scale(sc,sc);c.drawImage(media,-nw/2,-nh/2,nw,nh);c.restore();
+}
+async function renderOnce(){
+  if(isVideo){drawSrc();dirtyComp=true}
+  else if(dirtySrc){drawSrc();version++;dirtySrc=false;dirtyComp=true}
+  if(showOrig){renderGL(true);return}
+  try{await ensureDetect()}catch(e){
+    if(e&&e.message==='AI'){aiFailed=true;toast('Chưa tải được bộ nhận diện khuôn mặt, nên mịn da, trang điểm, bóp dáng và đổi nền tạm chưa dùng được. Bộ lọc, chỉnh màu, đèn flash và cắt ảnh vẫn dùng bình thường.',7000)}else throw e}
+  if(!det.maskBuilt&&(S.smooth>0||S.white>0)){buildSkinMask()}
+  if(dirtyComp){compose();dirtyComp=false}
+  renderGL(false);
+  makeThumbs();
+}
+// xem ảnh gốc
+const cmp=$('#cmp');
+const holdOn=e=>{e.preventDefault();showOrig=true;requestRender()},holdOff=()=>{if(showOrig){showOrig=false;requestRender()}};
+cmp.addEventListener('pointerdown',holdOn);for(const ev of ['pointerup','pointerleave','pointercancel'])cmp.addEventListener(ev,holdOff);
+
+/* ====================== VIDEO ====================== */
+let tStart=0,tEnd=0,playing=false,raf=0;
+const fmt=t=>{t=Math.max(0,t);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+function updateTLab(){if(video)$('#tlab').textContent=fmt(video.currentTime)+' / '+fmt(video.duration)}
+function stopVideo(){if(video){pauseVideo();video.removeAttribute('src');video.load()}video=null;isVideo=false;cancelAnimationFrame(raf)}
+function playVideo(){if(!video)return;if(video.currentTime<tStart||video.currentTime>=tEnd-.05)video.currentTime=tStart;video.play();playing=true;$('#play').textContent='❚❚';loop()}
+function pauseVideo(){if(video)video.pause();playing=false;$('#play').textContent='▶';cancelAnimationFrame(raf)}
+function loop(){
+  if(!playing)return;requestRender();updateTLab();
+  if(video.currentTime>=tEnd-.03){if(exporting){return}video.currentTime=tStart}
+  raf=requestAnimationFrame(loop);
+}
+$('#play').onclick=()=>playing?pauseVideo():playVideo();
+$('#tstart').oninput=e=>{const v=Math.min(+e.target.value,+$('#tend').value-5);e.target.value=v;tStart=v/1000*video.duration;video.currentTime=tStart;updateTLab()};
+$('#tend').oninput=e=>{const v=Math.max(+e.target.value,+$('#tstart').value+5);e.target.value=v;tEnd=v/1000*video.duration;video.currentTime=Math.max(tStart,tEnd-.1);updateTLab()};
+
+/* ====================== LƯU ====================== */
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`};
+async function saveBlob(blob,name){
+  // trên trang link: lưu qua quyền "downloads" của nền tảng
+  let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(_){}
+  if(dl){try{await dl.save({filename:name,data:blob});return}catch(e){if(e&&(e.code==='declined'))return;if(e&&e.code==='host_unavailable'){toast('Ứng dụng này chưa cho lưu tệp, chị mở link bằng trình duyệt giúp em nhé',5000);return}}}
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+}
+let exporting=false;
+$('#saveBtn').onclick=async()=>{
+  if(!media||exporting)return;
+  if(!isVideo){
+    showOrig=false;await renderOnce();
+    out.toBlob(async b=>{await saveBlob(b,'xiu-beauty-'+stamp()+'.jpg');toast('Đã lưu ảnh ✨')},'image/jpeg',.95);return;
+  }
+  await exportVideo();
+};
+async function exportVideo(){
+  exporting=true;pauseVideo();$('#saveBtn').disabled=true;
+  try{
+    if(!window.MediaRecorder)throw new Error('Máy chưa hỗ trợ lưu video');
+    let actx=video._actx;
+    if(!actx){actx=video._actx=new (window.AudioContext||window.webkitAudioContext)();video._an=actx.createMediaElementSource(video);video._dest=actx.createMediaStreamDestination();video._an.connect(video._dest)}
+    if(actx.state==='suspended')await actx.resume();
+    const stream=out.captureStream(30);
+    video._dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+    const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:{});
+    const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    const done=new Promise(r=>rec.onstop=r);
+    video.currentTime=tStart;await new Promise(r=>{video.onseeked=r});video.onseeked=()=>requestRender();
+    await renderOnce();
+    rec.start(250);playing=true;video.play();
+    const speaker=()=>{try{video._an.connect(actx.destination)}catch(_){}};  // nghe thử khi ghi
+    // chờ chạy hết đoạn đã chọn
+    await new Promise(res=>{
+      const tick=()=>{requestRender();$('#tlab').textContent='Đang lưu… '+Math.min(99,Math.round((video.currentTime-tStart)/Math.max(.1,tEnd-tStart)*100))+'%';
+        if(video.currentTime>=tEnd-.05||video.ended||video.paused){res();return}requestAnimationFrame(tick)};tick()});
+    await new Promise(r=>setTimeout(r,300));
+    rec.stop();video.pause();playing=false;await done;
+    const type=(rec.mimeType||mime||'video/webm').split(';')[0];const ext=type.includes('mp4')?'mp4':'webm';
+    await saveBlob(new Blob(chunks,{type}),'xiu-beauty-'+stamp()+'.'+ext);
+    toast('Đã lưu video ✨');
+  }catch(e){console.error(e);toast('Em chưa lưu được video: '+(e.message||''),5000)}
+  finally{exporting=false;$('#saveBtn').disabled=false;pauseVideo();if(video){video.currentTime=tStart;updateTLab()}}
+}
+document.querySelectorAll('input[data-k]').forEach(el=>{if(!el.nextElementSibling||!el.nextElementSibling.classList.contains('val')){const v=document.createElement('span');v.className='val';el.after(v)}});
+// nhãn "Độ đậm" thanh kéo của nền/bộ lọc cần có cột số
+initTools();showCat(CATS[0]);syncUI();
+window.__xiu={S,get det(){return det}};
+</script>
+</body>
+</html>
